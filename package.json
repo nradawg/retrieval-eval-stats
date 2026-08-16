@@ -1,0 +1,22 @@
+{
+  "name": "retrieval-eval-stats",
+  "version": "0.1.0",
+  "description": "nDCG, recall and MRR you can defend: the ideal ranking comes from the judgments and not from the run, ties are scored as bounds instead of guessed, and paired tests report when the unjudged policy is doing the work.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": ["dist", "README.md", "LICENSE"],
+  "scripts": { "build": "tsc", "prepack": "npm run build", "test": "vitest run" },
+  "keywords": ["information-retrieval", "ndcg", "trec", "evaluation", "metrics", "significance"],
+  "author": "Nick Raddon",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/nradawg/retrieval-eval-stats.git" },
+  "engines": { "node": ">=18" },
+  "devDependencies": { "@types/node": "^26.1.2", "typescript": "^5.5.0", "vitest": "^2.0.0" }
+}
