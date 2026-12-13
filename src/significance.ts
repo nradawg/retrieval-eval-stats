@@ -424,9 +424,13 @@ export function policySensitivity(
   const metric = irrelevant.metric;
   let explanation: string;
   if (signFlips) {
+    // The wording follows the sign. Which policy favours the first run depends on which of the
+    // two runs was built from the pool, so neither direction can be assumed here.
+    const under = (c: RunComparison) =>
+      `${c.meanDifference > 0 ? 'leads' : 'trails'} by ${Math.abs(c.meanDifference).toFixed(4)}`;
     explanation =
-      `Under the 'irrelevant' policy the first run leads by ${irrelevant.meanDifference.toFixed(4)} on ` +
-      `${metric}, and under the 'condensed' policy it trails by ${Math.abs(condensed.meanDifference).toFixed(4)}. ` +
+      `Under the 'irrelevant' policy the first run ${under(irrelevant)} on ` +
+      `${metric}, and under the 'condensed' policy it ${under(condensed)}. ` +
       `The two policies order these systems differently on identical data, so the choice of policy, not the ` +
       `retrieval, is producing the conclusion. Only ${(judged * 100).toFixed(1)} percent of the top ` +
       `${options.k} is judged on average, which is the reason the choice matters this much.`;

@@ -26,6 +26,8 @@ export {
   type TopicRun,
 } from './run.js';
 
+export { parseJsonlQrels, parseJsonlRun } from './jsonl.js';
+
 export {
   evaluateRun,
   type Band,
