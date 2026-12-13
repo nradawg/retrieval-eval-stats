@@ -121,6 +121,32 @@ A topic that is judged but that the run never answered is the same problem one l
 - A single topic can never reach significance, which falls out of the enumeration rather than being special cased.
 - `tieRobust` reports whether the sign of the difference survives the worst tiebreak for one run against the best tiebreak for the other. A lead that only exists on average across coin flips is not a lead.
 
+## From files, and from CI
+
+Runs and judgments mostly exist as files, so there are readers for the two layouts people actually have. `parseTrecQrels` and `parseTrecRun` read the TREC four and six column text formats. `parseJsonlQrels` and `parseJsonlRun` read JSON Lines, one record per line, under this module's field names or the ones the Python tooling writes: `query_id`, `doc_id`, `relevance`, and the hyphenated `query-id` and `corpus-id` of BEIR.
+
+```ts
+const qrels = buildQrels(parseJsonlQrels(readFileSync('qrels.jsonl', 'utf8')));
+const run = buildRun(parseJsonlRun(readFileSync('run.jsonl', 'utf8')));
+```
+
+The JSON Lines readers are strict in the same places the rest of the module is. A row with both `topic` and `query_id` is refused, because the two may not agree. A judgment file whose grade column is called `score` is refused, because that is the shape of a run and a run passed as the judgments would otherwise parse. An integer identifier becomes its decimal string, since that is what the same identifier is in a TREC file, and a quoted grade is an error rather than a coercion.
+
+The same thing runs as a command, which is how it ends up in a pipeline. Output is one JSON document on stdout.
+
+```bash
+npx retrieval-eval-stats evaluate --qrels qrels.txt --run run.txt --k 10 --unjudged irrelevant
+
+npx retrieval-eval-stats compare --qrels qrels.txt --run candidate.jsonl --baseline main.run \
+  --k 10 --metric ndcg --fail-on regression
+```
+
+`evaluate` requires `--unjudged` for the reason the function does. `compare` does not: leave it out and both policies are scored, and the output carries the `verdict` and `explanation` from `policySensitivity` next to the two paired tests. `--fail-on regression` exits 1 when the candidate is significantly worse than the baseline under any policy that was scored. `--fail-on inconclusive` also exits 1 when the two policies disagree, for the pipeline that would rather stop than merge on a number the judgments cannot support.
+
+Exit code 2 is kept for input that was refused: a malformed file, a topic the run never answered, an option that is missing. The message on stderr starts with the same stable code the thrown error carries. A regression and an unscoreable file are different failures and a CI log should not make you read prose to tell them apart.
+
+`examples/ci-gate.sh` runs a two conclusions case like the one above against the files in `examples/`, a TREC baseline and a JSON Lines candidate, and exits 1 with `"verdict": "inconclusive"`.
+
 ## Known limitations
 
 **Ties are treated as uniformly random, and that is a model.** A production system usually breaks ties with something, even if it is insertion order, and that something may correlate with relevance. The expected value assumes it does not. The `min` and `max` bounds hold regardless.
@@ -139,7 +165,7 @@ A topic that is judged but that the run never answered is the same problem one l
 
 ```bash
 npm install
-npm test   # 94 tests: ideal DCG, unjudged policies, tie bounds, denominators, paired tests
+npm test   # 121 tests: ideal DCG, unjudged policies, tie bounds, denominators, paired tests, file readers, CLI
 ```
 
 ## License
